@@ -897,3 +897,44 @@ Welcome! This repository documents my practical learning journey as I learn netw
 
 ---
 
+### Part 16: Core Network Services & Event Monitoring
+
+* **[Lab 48: DHCP Relays & Local DNS Resolution](./Part-16-Core-Network-Services-and-Event-Monitoring/lab-48-dhcp-relay-dns-server.pkt)**
+  * **What I did:** Centralized IP address assignment on R_HQ with excluded static ranges, DHCP pools, default gateways, and DNS server options, then configured `ip helper-address` on remote branch interfaces so broadcast DHCPDISCOVER frames forward as unicasts across subnets. Enabled the local DNS server on R_HQ with static `ip host` entries for branch workstations.
+  * **The Validation:** Ran `ipconfig /renew` on client hosts to verify the full DORA exchange across routed hops and checked `show ip dhcp binding` along with router hostname pings to confirm DHCP leases and local name resolution.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_HQ# show ip dhcp binding
+    Bindings from all pools not associated with VRF:
+    IP address       Client-ID/              Lease expiration        Type
+                     Hardware address/
+                     User name
+    10.1.1.11        0100.01c7.a2b1.01       Dec 03 2026 02:35 AM    Automatic
+    10.2.2.11        0100.0d31.33a2.01       Dec 03 2026 02:38 AM    Automatic
+
+    R_HQ# show hosts | include perm
+    BranchA-PC1         None        (perm, OK)   IP    10.1.1.11
+    BranchB-PC1         None        (perm, OK)   IP    10.2.2.11
+    ```
+    </details>
+
+* **[Lab 49: SNMPv2c Polling & Syslog Event Tracking](./Part-16-Core-Network-Services-and-Event-Monitoring/lab-49-snmp-syslog-event-tracking.pkt)**
+  * **What I did:** Enabled log sequence numbers and datetime timestamps across infrastructure devices, exported Syslog messages to the NMS server at severity level 4 (`logging trap 4`), and configured SNMPv2c read-only (`MonitorNOC`) and read-write (`AdminNOC`) community strings along with linkup/linkdown traps.
+  * **The Validation:** Flapped a transit link between routers and checked the NMS server's Syslog and SNMP panels plus `show logging` to verify timestamped trap and log delivery.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_Gateway# show logging | include %LINK-
+    000018: Dec  2 02:14:11.842: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to administratively down
+    000019: Dec  2 02:14:16.210: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up
+
+    R_Gateway# show snmp | include community
+    Community string: MonitorNOC (RO)
+    Community string: AdminNOC (RW)
+    ```
+    </details>
+
+---
