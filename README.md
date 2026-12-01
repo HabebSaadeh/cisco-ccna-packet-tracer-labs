@@ -840,3 +840,60 @@ Welcome! This repository documents my practical learning journey as I learn netw
       Outbound access list is not set
     ```
     </details>
+
+---
+
+### Part 15: Secure Infrastructure Management & Discovery
+
+* **[Lab 46: Layer 2 Discovery, SVI Management, & SSHv2 Security](./Part-15-Secure-Infrastructure-Management-and-Discovery/lab-46-layer2-discovery-ssh-svi.pkt)**
+  * **What I did:** Hardened device management access by replacing plain-text VTY access with encrypted SSHv2 using 2048-bit RSA keys, local user credentials (`login local`), and 5-minute console timeouts. Configured Layer 2 switch management via VLAN 1 SVIs and default gateways, and balanced Layer 2 visibility by enabling LLDP globally between routers while suppressing CDP advertisements on user-facing switch access ports.
+  * **The Validation:** Verified encrypted remote CLI access from an end-host workstation and audited `show cdp neighbors` and `show lldp neighbors` to confirm accurate neighbor discovery across infrastructure trunks without leaking topology metadata to edge hosts.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_Branch# show ip ssh
+    SSH Enabled - version 2.0
+    Authentication methods:publickey,keyboard-interactive,password
+    Authentication timeout: 120 secs; Authentication retries: 3
+
+    R_Branch# show cdp neighbors
+    Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                      S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone
+
+    Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+    R_Core           Gi0/0             162        R B         2911      Gi0/0
+    SW_Access1       Gi0/1             158        S I         2960      Gi0/1
+
+    R_Branch# show lldp neighbors
+    Capability codes:
+        (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device
+        (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other
+
+    Device ID           Local Intf     Hold-time  Capability      Port ID
+    R_Core              Gi0/0          105        R               Gi0/0
+    ```
+    </details>
+
+* **[Lab 47: NTP Synchronization & Authentication](./Part-15-Secure-Infrastructure-Management-and-Discovery/lab-47-ntp-auth-calendar-sync.pkt)**
+  * **What I did:** Configured R_Core as an authoritative Stratum 5 NTP Master clock and pointed R_Branch and the access switches to synchronize against it over UDP Port 123. Enforced cryptographic MD5 NTP authentication (`ntp authenticate` and `ntp trusted-key`) across all nodes and enabled `ntp update-calendar` to keep the physical hardware real-time clock (RTC) aligned with the software clock.
+  * **The Validation:** Deliberately offset the software clock to a past date prior to enabling NTP, then verified via `show ntp associations` and `show clock` that clients lock onto the authenticated master (`* sys.peer`) and automatically correct their system timestamps.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_Branch# show ntp associations
+
+      address         ref clock       st   when   poll reach  delay  offset   disp
+    *~10.0.12.1       127.127.1.1      5     14     64   377  1.024   0.142  0.215
+    sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+    R_Branch# show ntp status
+    Clock is synchronized, stratum 6, reference is 10.0.12.1
+    nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**18
+    reference time is E648A210.4B218000 (01:15:28.293 UTC Wed Dec 2 2026)
+    ```
+    </details>
+
+---
+
