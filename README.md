@@ -938,3 +938,55 @@ Welcome! This repository documents my practical learning journey as I learn netw
     </details>
 
 ---
+
+### Part 17: File Management & Network Address Translation
+
+* **[Lab 50: TFTP Operations & Configuration Backups](./Part-17-File-Management-and-Network-Address-Translation/lab-50-tftp-flash-file-operations.pkt)**
+  * **What I did:** Backed up the active router configuration to a TFTP server (`copy running-config tftp:`), inspected non-volatile flash contents (`show flash:`), and pulled a file from TFTP into flash memory (`copy tftp: flash:`) to simulate IOS image staging.
+  * **The Validation:** Confirmed the configuration file appeared on the TFTP server and verified the staged file in flash memory alongside the existing IOS image.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_Edge# show flash:
+
+    System flash directory:
+    File  Length   Name/status
+      1   155792128 c2911-universalk9-mz.SPA.155-3.M4a.bin
+      2   1024     staged-test-file.bin
+
+    [155793152 bytes used, 98959872 available, 254753024 total]
+    ```
+    </details>
+
+* **[Lab 51: Static NAT & Dynamic NAT Pools](./Part-17-File-Management-and-Network-Address-Translation/lab-51-static-and-dynamic-nat.pkt)**
+  * **What I did:** Labeled internal (`ip nat inside`) and external (`ip nat outside`) interfaces on R_EnterpriseEdge, created a permanent 1:1 Static NAT mapping for the internal Web Server, and configured a Dynamic NAT pool tied via an ACL to the Admin PCs subnet.
+  * **The Validation:** Tested reachability to the ISP router from the Web Server and Admin PCs, then audited `show ip nat translations` to confirm permanent static mappings alongside dynamic pool translations.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_EnterpriseEdge# show ip nat translations
+    Pro Inside global      Inside local       Outside local      Outside global
+    --- 203.0.113.10       192.168.10.10      ---                ---
+    --- 203.0.113.11       192.168.20.11      203.0.113.2        203.0.113.2
+    --- 203.0.113.12       192.168.20.12      203.0.113.2        203.0.113.2
+    ```
+    </details>
+
+* **[Lab 52: Port Address Translation (PAT / NAT Overload)](./Part-17-File-Management-and-Network-Address-Translation/lab-52-pat-nat-overload-interface.pkt)**
+  * **What I did:** Configured PAT (`overload`) using an ACL for the Standard PCs subnet bound directly to the external GigabitEthernet interface IP facing the ISP so multiple internal hosts share one public IPv4 address.
+  * **The Validation:** Sent concurrent traffic from multiple Standard PCs to the ISP router and checked `show ip nat translations` to verify shared Inside Global IP mapping with unique translated Layer 4 port numbers.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_EnterpriseEdge# show ip nat translations
+    Pro Inside global      Inside local       Outside local      Outside global
+    icmp 203.0.113.1:1     192.168.30.11:1    203.0.113.2:1      203.0.113.2:1
+    icmp 203.0.113.1:2     192.168.30.12:1    203.0.113.2:2      203.0.113.2:2
+    ```
+    </details>
+
+---
+
