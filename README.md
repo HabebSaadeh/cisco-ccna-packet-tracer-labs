@@ -990,3 +990,62 @@ Welcome! This repository documents my practical learning journey as I learn netw
 
 ---
 
+### Part 18: Campus LAN Architectures & Wireless-Ready Switching
+
+* **[Lab 53: Collapsed-Core (Two-Tier) Office & WLC Wired Staging](./Part-18-Campus-LAN-Architectures-and-Wireless-Ready-Switching/lab-53-two-tier-collapsed-core-lag-dhcp43.pkt)**
+  * **What I did:** Built a Two-Tier (collapsed-core) LAN using 2911 routers and 2960-24TT switches with VLANs 10 (Management), 100 (Internal), and 200 (Guest), a static LAG (`mode on`) between switches, DHCP pools including Option 43 on the management scope, and `ntp master` for time alignment.
+  * **The Validation:** Confirmed the static Port-Channel came up without negotiation mismatches, trunks carried the target VLANs, and client leases populated cleanly; noted why a single SOHO router cannot handle multi-VLAN LAG segmentation or controller discovery at scale.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    SW_Dist# show etherchannel summary
+    Group  Port-channel  Protocol    Ports
+    ------+-------------+-----------+-----------------------------------------------
+    1      Po1(SU)       -           Gi0/1(P)   Gi0/2(P)
+
+    R_Core_GW# show ip dhcp binding
+    IP address       Client-ID/              Lease expiration        Type
+    192.168.10.11    0100.01c7.a2b1.01       Infinite                Automatic
+    ```
+    </details>
+
+* **[Lab 54: Three-Tier Enterprise Campus & Redundant Distribution](./Part-18-Campus-LAN-Architectures-and-Wireless-Ready-Switching/lab-54-three-tier-campus-redundant-core.pkt)**
+  * **What I did:** Expanded the campus into Access, Distribution, and Core layers with redundant black-copper links and dynamic/backup routing across the Layer 3 core so traffic stays off heavy edge filtering paths.
+  * **The Validation:** Shut down one core transit link and confirmed via `show ip route` that traffic reconverged across the remaining path without dropping server-to-client reachability.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_Core1# show ip route ospf
+    O        10.20.1.0/24 [110/2] via 10.0.12.2, 00:05:11, GigabitEthernet0/1
+    O        10.20.2.0/24 [110/2] via 10.0.13.2, 00:05:11, GigabitEthernet0/2
+    ```
+    </details>
+
+### Part 19: Data Center Fabrics, WAN Topologies & VPN Readiness
+
+* **[Lab 55: Spine-Leaf East-West Fabric & Hub-and-Spoke WAN](./Part-19-Data-Center-Fabrics-WAN-Topologies-and-VPN-Readiness/lab-55-spine-leaf-fabric-hub-spoke-wan.pkt)**
+  * **What I did:** Wired a Spine-Leaf server block (every leaf to every spine, zero leaf-to-leaf or spine-to-spine links) paired with a Hub-and-Spoke WAN and dual-homed HQ edge attachment.
+  * **The Validation:** Verified equal-cost forwarding across spines, cross-leaf server reachability, and spoke-to-server pathing through the hub via `traceroute`.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_Spine1# show ip route | include 172.16.
+    O        172.16.2.0/24 [110/2] via 10.1.2.2, 00:03:40, GigabitEthernet0/1
+    ```
+    </details>
+
+* **[Lab 56: Multi-Site WAN Edge, MPLS/VPN Design & Wireless VLAN Isolation](./Part-19-Data-Center-Fabrics-WAN-Topologies-and-VPN-Readiness/lab-56-wan-edge-vpn-design-guest-isolation.pkt)**
+  * **What I did:** Modeled CE/PE boundary separation across HQ, provider handoff, and branch sites with Guest VLAN/subnet isolation, and documented why GRE over IPsec or DMVPN fits multicast routing (like OSPF) while TLS remote-access VPN fits on-demand endpoints.
+  * **The Validation:** Confirmed guest-to-internal server traffic is blocked while gateway and branch reachability remain intact, and verified consistent NTP/DHCP staging.
+  * <details>
+    <summary>Click to view Cisco IOS Verification Proof</summary>
+
+    ```text
+    R_Campus_GW# show ip interface brief | include GigabitEthernet0/0
+    GigabitEthernet0/0.10  192.168.10.1    YES manual up                    up
+    GigabitEthernet0/0.200 10.200.0.1      YES manual up                    up
+    ```
+    </details>
